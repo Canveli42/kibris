@@ -7,17 +7,25 @@
 
   var son = 0;
 
+  function yakin(a, secici) {
+    return a && a.closest ? a.closest(secici) : null;
+  }
+
+  function taban() {
+    return location.href || ((location.origin || "") + (location.pathname || "/"));
+  }
+
   function konum(a) {
     var ex = a.getAttribute("data-konum");
     if (ex) return ex.trim().replace(/\s+/g, " ").slice(0, 24);
-    if (a.closest("#sabitCta, .sabit-cta")) return "sabit";
-    if (a.closest(".acts")) return "aksiyon";
-    if (a.closest(".tarife")) return "tarife";
-    if (a.closest(".mgrid")) return "kart";
-    if (a.closest(".crumb")) return "kirinti";
-    if (a.closest(".lang")) return "dil";
-    if (a.closest("footer")) return "alt";
-    if (a.closest("header")) return "ust";
+    if (yakin(a, "#sabitCta, .sabit-cta")) return "sabit";
+    if (yakin(a, ".acts")) return "aksiyon";
+    if (yakin(a, ".tarife")) return "tarife";
+    if (yakin(a, ".mgrid")) return "kart";
+    if (yakin(a, ".crumb")) return "kirinti";
+    if (yakin(a, ".lang")) return "dil";
+    if (yakin(a, "footer")) return "alt";
+    if (yakin(a, "header")) return "ust";
     return "govde";
   }
 
@@ -26,21 +34,30 @@
     if (h.indexOf("wa.me") > -1 || h.indexOf("whatsapp") > -1) return "whatsapp";
     if (h.indexOf("t.me") > -1) return "telegram";
     if (h.indexOf("tel:") > -1) return "telefon";
-    if (a.closest(".lang")) return "dil";
+    if (yakin(a, ".lang")) return "dil";
+    if (!h || h.charAt(0) === "#") return "diger";
+    if (h.charAt(0) === "/") return "ic";
     try {
-      var u = new URL(h, location.href);
-      if (h && h.charAt(0) !== "#" && u.origin === location.origin) return "ic";
+      var t = taban();
+      if (!t) return "diger";
+      if (new URL(h, t).origin === location.origin) return "ic";
     } catch (_) {}
     return "diger";
+  }
+
+  function yolAdi(h) {
+    try {
+      var t = taban();
+      if (t) return new URL(h, t).pathname;
+    } catch (_) {}
+    return h.split(/[?#]/)[0];
   }
 
   function etiket(a) {
     var metin = (a.getAttribute("data-takip") || a.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48);
     var k = kanal(a);
     var yer = konum(a);
-    if (k === "ic") {
-      try { return "iç link: " + new URL(a.getAttribute("href"), location.href).pathname; } catch (_) {}
-    }
+    if (k === "ic") return "iç link: " + yolAdi(a.getAttribute("href") || "");
     if (k === "dil") return "dil: " + metin + " · " + yer;
     if (k === "diger") return metin || "bağlantı";
     return k + ": " + yer + " · " + metin;
@@ -78,7 +95,7 @@
     var kendi = document.currentScript || document.querySelector('script[src*="takip.js"]');
     var v = "1";
     try {
-      var sp = new URL(kendi.src, location.href).searchParams.get("v");
+      var sp = kendi && new URL(kendi.src, location.href).searchParams.get("v");
       if (sp) v = sp;
     } catch (_) {}
     var s = document.createElement("script");
