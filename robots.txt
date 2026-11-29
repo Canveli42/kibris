@@ -4,5 +4,7 @@ Allow: /
 Disallow: /api/
 Disallow: /404
 Disallow: /panel
+Disallow: /can
+Disallow: /pages/can
 
 Sitemap: https://www.kibrisgirneescort.com/sitemap.xml

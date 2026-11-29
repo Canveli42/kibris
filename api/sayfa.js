@@ -16,7 +16,7 @@ const PANEL_CSP = n => "default-src 'self'; "
   + "img-src 'self' data: blob: https://accerzwswgiqhtfgoeqv.supabase.co; "
   + "connect-src 'self' https://accerzwswgiqhtfgoeqv.supabase.co https://api.github.com https://challenges.cloudflare.com; "
   + "frame-src https://challenges.cloudflare.com; "
-  + "font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'";
+  + "font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
 const IZIN = {
   index: { f: 'index.html', aktif: '/', dil: 'tr', grup: 'ana', banner: true },
@@ -208,6 +208,7 @@ module.exports = async (req, res) => {
     ? 'no-store'
     : 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400');
 
+  if (sayfa.panel) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   let html = oku(sayfa.f);
   if (!html && sayfa.yedek) html = oku(sayfa.yedek);
   if (!html) {

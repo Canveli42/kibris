@@ -10,7 +10,8 @@ test('cleanup is read-only until the inventory is complete',()=>{
 });
 test('cleanup refuses incomplete reads and does not nominate protected duplicates',()=>{
   assert.match(panel,/if\(sonHata\)throw new Error/);
-  assert.match(panel,/if\(f!==koru&&!korunan\.has\(f\.yol\)&&!korunan\.has\(f\.ad\)\)/);
+  assert.match(panel,/if\(f!==koru&&!korunuyor\(f\)\)/);
+  assert.match(panel,/korunan\.has\(f\.yol\)\|\|korunanBare\.has\(f\.ad\)/);
   assert.match(panel,/Prefer":"count=exact"/);
   assert.doesNotMatch(panel,/api\.tablo\([^\n]+\.catch\(function\(\)\{return\[\]\}\)/);
 });

@@ -3,12 +3,13 @@ import traffic from './data/traffic-server.js';
 const KENDI = 'kibrisgirneescort.com';
 
 // yalnızca ölçülecek yollar — baştaki / tek yerde
-const YOL = /^\/(?:$|blog(?:\/|$)|en(?:\/|$)|ru(?:\/|$)|fiyatlar|iletisim|gizlilik|hakkinda|can|panel|modeller(?:\/|$)|[a-z0-9-]+-escort)/;
+const YOL = /^\/(?:$|blog(?:\/|$)|en(?:\/|$)|ru(?:\/|$)|fiyatlar|iletisim|gizlilik|hakkinda|modeller(?:\/|$)|[a-z0-9-]+-escort)/;
 
 const BOT = /bot|crawl|spider|slurp|yandex|bingbot|googlebot|facebookexternalhit|preview|validator|lighthouse|headless|phantom|scrapy|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|claudebot/i;
 
 function kaynak(r) {
   if (!r) return 'direkt';
+  if (/^tel:/i.test(r)) return 'telefon';
   try {
     const h = new URL(r).hostname.replace(/^www\./, '');
     if (h === KENDI) return 'ic';
@@ -29,6 +30,8 @@ export default async function middleware(req, ev) {
 
   const u = new URL(req.url);
 
+  if (/^\/pages\/can(?:\.html)?\/?$/i.test(u.pathname)) return Response.redirect(new URL('/panel', u), 307);
+
   if (/^\/https?:\/\//i.test(u.pathname)) {
     return Response.redirect(new URL('/', u), 307);
   }
@@ -40,6 +43,8 @@ export default async function middleware(req, ev) {
   const ua = req.headers.get('user-agent') || '';
   if (!ua || BOT.test(ua)) return;
   if (!YOL.test(u.pathname)) return;
+  if (/^\/(?:can|panel|pages\/can)(?:\/|\.|$)/i.test(u.pathname)) return;
+  try { const ref = new URL(req.headers.get('referer') || ''); if (ref.hostname.replace(/^www\./,'') === KENDI && /^\/(?:can|panel|pages\/can)(?:\/|\.|$)/i.test(ref.pathname)) return; } catch (_) {}
 
   ev.waitUntil(
     traffic.writeEvent(req.headers, { p_yol: u.pathname, p_kaynak: kaynak(req.headers.get('referer')), p_tur: 'sayfa', p_etiket: '' })
