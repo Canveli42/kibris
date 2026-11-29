@@ -70,4 +70,12 @@
       if (oran >= p && !gecti[p]) { gecti[p] = 1; gonder({ yol: location.pathname, tur: "scroll", etiket: "kaydirma: " + p }); }
     });
   }, { passive: true });
+
+  if (window.matchMedia && window.matchMedia("(max-width: 860px)").matches && !document.querySelector("script[data-sabit]")) {
+    var s = document.createElement("script");
+    s.src = "/sabit.js?v=1";
+    s.defer = true;
+    s.setAttribute("data-sabit", "1");
+    document.head.appendChild(s);
+  }
 })();
