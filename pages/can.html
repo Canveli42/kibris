@@ -935,8 +935,8 @@ T.yukle=async function(){
 };
 el("tAralik").onchange=T.yukle;
 el("tGun").onchange=T.yukle;
-T.temizle=async function(){var b=document.querySelector("[data-action=a10]");if(b.disabled)return;b.disabled=true;
-  try{var r=await istek("/rest/v1/rpc/event_temizle",{method:"POST",json:{p_gun:30}});if(!r.ok)throw new Error("Temizlik başarısız ("+r.status+")");var n=await r.json();if(!Number.isInteger(n)||n<0)throw new Error("Silinen kayıt sayısı doğrulanamadı.");toast(n+" eski kayıt silindi","ok");await T.yukle()}catch(e){toast(e.message,"err")}finally{b.disabled=false}};
+T.temizle=function(){return (async function(){var b=document.querySelector("[data-action=a10]");if(b.disabled)return;b.disabled=true;
+  try{var r=await istek("/rest/v1/rpc/event_temizle",{method:"POST",json:{p_gun:30}});if(!r.ok)throw new Error("Temizlik başarısız ("+r.status+")");var n=await r.json();if(!Number.isInteger(n)||n<0)throw new Error("Silinen kayıt sayısı doğrulanamadı.");toast(n+" eski kayıt silindi","ok");await T.yukle()}catch(e){toast(e.message,"err")}finally{b.disabled=false}})()};
 
 /* DOSYALAR (GitHub) */
 var ghToken="",G={yol:null,sha:null,kirli:false,base:"",kaydediyor:false,baglaniyor:false,sayac:0,rows:[],gorulen:0};
