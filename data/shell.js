@@ -14,12 +14,13 @@ let WA = WA_DEF;
 let TG = TG_DEF;
 let KZ = 0;
 let KZ_P = null;
+let KZ_OK = false;
 
 function kontakYukle() {
   if (KZ_P) return KZ_P;
-  if (Date.now() - KZ < 60000) return Promise.resolve();
+  if (KZ_OK && Date.now() - KZ < 60000) return Promise.resolve();
   const ac = new AbortController();
-  const tm = setTimeout(function () { ac.abort(); }, 1500);
+  const tm = setTimeout(function () { ac.abort(); }, 4000);
   KZ_P = fetch(SB + '/rest/v1/settings?select=key,value&key=in.(whatsapp,telegram)', { headers: AH, signal: ac.signal })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rows) {
@@ -30,11 +31,12 @@ function kontakYukle() {
       if (/^[1-9]\d{9,14}$/.test(wa)) WA = 'https://wa.me/' + wa;
       const tg = (c.telegram || '').replace(/^@/, '');
       if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(tg)) TG = 'https://t.me/' + tg;
+      if (wa || tg) KZ_OK = true;
     })
     .catch(function () {})
     .then(function () {
       clearTimeout(tm);
-      KZ = Date.now();
+      if (KZ_OK) KZ = Date.now();
       KZ_P = null;
     });
   return KZ_P;
