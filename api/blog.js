@@ -54,6 +54,7 @@ const CANLI = `<script>
 </script>`;
 
 module.exports = async (req, res) => {
+  await S.kontakYukle();
   const ham = String((req.query && req.query.dil) || 'tr').toLowerCase();
   const dil = DILLER.includes(ham) ? ham : 'tr';
   const t = M[dil];
