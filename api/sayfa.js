@@ -189,6 +189,7 @@ ${S.footer(dil)}
 }
 
 module.exports = async (req, res) => {
+  await S.kontakYukle();
   const k = String((req.query && req.query.f) || '').replace(/[^a-z0-9-]/g, '');
   const sayfa = IZIN[k];
 
