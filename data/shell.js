@@ -1,8 +1,63 @@
 const crypto = require('crypto');
 
 const BASE = 'https://www.kibrisgirneescort.com';
-const WA = 'https://wa.me/905515420755';
-const TG = 'https://t.me/kibrisescortvip';
+
+/* ---- iletişim: kaynak Supabase settings ---- */
+const SB = 'https://accerzwswgiqhtfgoeqv.supabase.co';
+const AKEY = 'sb_publishable_MghJlNwUcMgsHY6UfQ9hSw_gDfS_HfG';
+const AH = { apikey: AKEY, Authorization: 'Bearer ' + AKEY };
+
+const WA_DEF = 'https://wa.me/905515420755';
+const TG_DEF = 'https://t.me/kibrisescortvip';
+
+let WA = WA_DEF;
+let TG = TG_DEF;
+let KZ = 0;
+let KZ_YOL = false;
+
+function kontakYukle() {
+  if (KZ_YOL || Date.now() - KZ < 60000) return;
+  KZ_YOL = true;
+  KZ = Date.now();
+  fetch(SB + '/rest/v1/settings?select=key,value&key=in.(whatsapp,telegram)', { headers: AH })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rows) {
+      if (!Array.isArray(rows)) return;
+      const c = {};
+      rows.forEach(function (x) { c[x.key] = String(x.value == null ? '' : x.value).trim(); });
+      const wa = (c.whatsapp || '').replace(/\D/g, '');
+      if (/^[1-9]\d{9,14}$/.test(wa)) WA = 'https://wa.me/' + wa;
+      const tg = (c.telegram || '').replace(/^@/, '');
+      if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(tg)) TG = 'https://t.me/' + tg;
+    })
+    .catch(function () {})
+    .then(function () { KZ_YOL = false; });
+}
+
+kontakYukle();
+
+function telMetin(d) {
+  const s = String(d);
+  if (s.length < 11) return '+' + s;
+  return '+' + s.slice(0, 2) + ' ' + s.slice(2, 5) + ' ' + s.slice(5, 8) + ' ' + s.slice(8);
+}
+
+function kontakDoldur(html) {
+  if (!html) return html;
+  kontakYukle();
+  const wad = WA.replace(/\D/g, '');
+  const tgh = TG.replace(/^https?:\/\/t\.me\//, '');
+  return String(html)
+    .replace(/(https?:\/\/wa\.me\/)\d{10,15}/g, '$1' + wad)
+    .replace(/(https?:\/\/t\.me\/)[A-Za-z][A-Za-z0-9_]{3,31}/g, '$1' + tgh)
+    .replace(/("telephone"\s*:\s*")\+\d{10,15}(")/g, '$1+' + wad + '$2')
+    .replace(/(tel:\+)\d{10,15}/g, '$1' + wad)
+    .replace(/(·\s*)\+\d[\d\s]*?(<\/a>)/g, '$1' + telMetin(wad) + '$2')
+    .replace(/(<span id="waVal">)\+\d[\d\s]*?(<\/span>)/g, '$1' + telMetin(wad) + '$2')
+    .replace(/(<span id="tgVal">)@[A-Za-z0-9_]+(<\/span>)/g, '$1@' + tgh + '$2');
+}
+/* ---- iletişim sonu ---- */
+
 const GIT_SURUM = process.env.VERCEL_GIT_COMMIT_SHA || '';
 const SURUM = /^[a-f0-9]{7,64}$/i.test(GIT_SURUM) ? GIT_SURUM.slice(0, 12) : '4';
 
@@ -11,7 +66,7 @@ const u = (dil, p) => BASE + (dil === 'tr' ? '' : '/' + dil) + p;
 const NAVLAR = {
   tr: [['/', 'Ana Sayfa'], ['/girne-escort', 'Girne'], ['/lefkosa-escort', 'Lefkoşa'], ['/magusa-escort', 'Mağusa'], ['/iskele-escort', 'İskele'], ['/guzelyurt-escort', 'Güzelyurt'], ['/blog', 'Blog'], ['/fiyatlar', 'Fiyatlar'], ['/hakkinda', 'Hakkında'], ['/iletisim', 'İletişim']],
   en: [['/en', 'Home'], ['/en/girne-escort', 'Kyrenia'], ['/en/lefkosa-escort', 'Nicosia'], ['/en/magusa-escort', 'Famagusta'], ['/en/iskele-escort', 'Iskele'], ['/en/guzelyurt-escort', 'Guzelyurt'], ['/en/blog', 'Blog'], ['/en/fiyatlar', 'Prices'], ['/en/hakkinda', 'About'], ['/en/iletisim', 'Contact']],
-  ru: [['/ru', 'Главная'], ['/ru/girne-escort', 'Кирения'], ['/ru/lefkosa-escort', 'Никосия'], ['/ru/magusa-escort', 'Фамагуста'], ['/ru/iskele-escort', 'Искеле'], ['/ru/guzelyurt-escort', 'Гюзельюрт'], ['/ru/blog', 'Блог'], ['/ru/fiyatlar', 'Цены'], ['/ru/hakkinda', 'О нас'], ['/ru/iletisim', 'Контакты']]
+  ru: [['/ru', 'Главная'], ['/ru/girne-escort', 'Кирения'], ['/ru/lekosa-escort', 'Никосия'], ['/ru/magusa-escort', 'Фамагуста'], ['/ru/iskele-escort', 'Искеле'], ['/ru/guzelyurt-escort', 'Гюзельюрт'], ['/ru/blog', 'Блог'], ['/ru/fiyatlar', 'Цены'], ['/ru/hakkinda', 'О нас'], ['/ru/iletisim', 'Контакты']]
 };
 
 const KATALOG = { tr: 'Katalog', en: 'Catalogue', ru: 'Каталог' };
@@ -55,7 +110,7 @@ function csp(n) {
 }
 
 function noncele(html, n) {
-  return String(html).replace(/<script\b(?![^>]*\bnonce=)/gi, '<script nonce="' + n + '"');
+  return String(kontakDoldur(html)).replace(/<script\b(?![^>]*\bnonce=)/gi, '<script nonce="' + n + '"');
 }
 
 function ayarJs(dil) {
@@ -136,4 +191,4 @@ function footer(dil, banner) {
     + '<script>' + ayarJs(dil) + '</script>';
 }
 
-module.exports = { css, icerik, head, header, footer, BASE, WA, TG, nonce, csp, noncele };
+module.exports = { css, icerik, head, header, footer, BASE, nonce, csp, noncele, kontakDoldur, kontakYukle };
