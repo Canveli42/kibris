@@ -13,13 +13,14 @@ const TG_DEF = 'https://t.me/kibrisescortvip';
 let WA = WA_DEF;
 let TG = TG_DEF;
 let KZ = 0;
-let KZ_YOL = false;
+let KZ_P = null;
 
 function kontakYukle() {
-  if (KZ_YOL || Date.now() - KZ < 60000) return;
-  KZ_YOL = true;
-  KZ = Date.now();
-  fetch(SB + '/rest/v1/settings?select=key,value&key=in.(whatsapp,telegram)', { headers: AH })
+  if (KZ_P) return KZ_P;
+  if (Date.now() - KZ < 60000) return Promise.resolve();
+  const ac = new AbortController();
+  const tm = setTimeout(function () { ac.abort(); }, 1500);
+  KZ_P = fetch(SB + '/rest/v1/settings?select=key,value&key=in.(whatsapp,telegram)', { headers: AH, signal: ac.signal })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rows) {
       if (!Array.isArray(rows)) return;
@@ -31,10 +32,13 @@ function kontakYukle() {
       if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(tg)) TG = 'https://t.me/' + tg;
     })
     .catch(function () {})
-    .then(function () { KZ_YOL = false; });
+    .then(function () {
+      clearTimeout(tm);
+      KZ = Date.now();
+      KZ_P = null;
+    });
+  return KZ_P;
 }
-
-kontakYukle();
 
 function telMetin(d) {
   const s = String(d);
@@ -44,7 +48,6 @@ function telMetin(d) {
 
 function kontakDoldur(html) {
   if (!html) return html;
-  kontakYukle();
   const wad = WA.replace(/\D/g, '');
   const tgh = TG.replace(/^https?:\/\/t\.me\//, '');
   return String(html)
@@ -66,7 +69,7 @@ const u = (dil, p) => BASE + (dil === 'tr' ? '' : '/' + dil) + p;
 const NAVLAR = {
   tr: [['/', 'Ana Sayfa'], ['/girne-escort', 'Girne'], ['/lefkosa-escort', 'Lefkoşa'], ['/magusa-escort', 'Mağusa'], ['/iskele-escort', 'İskele'], ['/guzelyurt-escort', 'Güzelyurt'], ['/blog', 'Blog'], ['/fiyatlar', 'Fiyatlar'], ['/hakkinda', 'Hakkında'], ['/iletisim', 'İletişim']],
   en: [['/en', 'Home'], ['/en/girne-escort', 'Kyrenia'], ['/en/lefkosa-escort', 'Nicosia'], ['/en/magusa-escort', 'Famagusta'], ['/en/iskele-escort', 'Iskele'], ['/en/guzelyurt-escort', 'Guzelyurt'], ['/en/blog', 'Blog'], ['/en/fiyatlar', 'Prices'], ['/en/hakkinda', 'About'], ['/en/iletisim', 'Contact']],
-  ru: [['/ru', 'Главная'], ['/ru/girne-escort', 'Кирения'], ['/ru/lekosa-escort', 'Никосия'], ['/ru/magusa-escort', 'Фамагуста'], ['/ru/iskele-escort', 'Искеле'], ['/ru/guzelyurt-escort', 'Гюзельюрт'], ['/ru/blog', 'Блог'], ['/ru/fiyatlar', 'Цены'], ['/ru/hakkinda', 'О нас'], ['/ru/iletisim', 'Контакты']]
+  ru: [['/ru', 'Главная'], ['/ru/girne-escort', 'Кирения'], ['/ru/lefkosa-escort', 'Никосия'], ['/ru/magusa-escort', 'Фамагуста'], ['/ru/iskele-escort', 'Искеле'], ['/ru/guzelyurt-escort', 'Гюзельюрт'], ['/ru/blog', 'Блог'], ['/ru/fiyatlar', 'Цены'], ['/ru/hakkinda', 'О нас'], ['/ru/iletisim', 'Контакты']]
 };
 
 const KATALOG = { tr: 'Katalog', en: 'Catalogue', ru: 'Каталог' };
