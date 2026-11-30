@@ -257,6 +257,7 @@ const KEMER = {
 };
 
 module.exports = async (req, res) => {
+  await S.kontakYukle();
   const slug = String((req.query && req.query.slug) || '')
     .toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
   const ham = String((req.query && req.query.lang) || 'tr').toLowerCase();
@@ -514,4 +515,3 @@ ${S.footer(dil)}
   res.setHeader('Content-Security-Policy', S.csp(n));
   res.status(200).send(html);
 };
-
