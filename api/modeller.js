@@ -235,6 +235,7 @@ const alternatif = (dil, kod) => {
 };
 
 module.exports = async (req, res) => {
+  await S.kontakYukle();
   const istek = String((req.query && req.query.bolge) || '').replace(/[^a-z-]/g, '');
   const kod = istek ? B.hubdan(istek) : '';
   const ham = String((req.query && req.query.lang) || 'tr').toLowerCase();
