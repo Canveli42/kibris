@@ -270,6 +270,7 @@ ${S.footer(o.dil)}
 </body></html>`;
 
 module.exports = async (req, res) => {
+  await S.kontakYukle();
   try {
     const slug = String((req.query && req.query.slug) || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
     const ham = String((req.query && req.query.lang) || 'tr').toLowerCase();
